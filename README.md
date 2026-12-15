@@ -8,6 +8,7 @@ This project packages a practical, human-in-the-loop vetting workflow:
 
 - **`SKILL.md`** — drop-in skill for agent harnesses that support skills. Instructs the agent to run the checklist before cloning, opening, or executing any external repo/skill, and to stop and report on any hit.
 - **`CHECKLIST.md`** — the same checks as a plain checklist you can run yourself or paste into any agent's instructions (`AGENTS.md`, system prompt, bot instructions).
+- **`scan.py`** — a read-only, standard-library-only first-pass scanner (Python 3.10+, no dependencies) that flags known poisoning patterns and prints an evidence report. Exit code 2 means STOP.
 
 ## What it checks
 
@@ -23,6 +24,15 @@ This project packages a practical, human-in-the-loop vetting workflow:
 **With an agent skill harness:** copy `SKILL.md` into your skills directory. The agent will vet external repos/skills before use and report findings instead of executing first.
 
 **With any agent:** paste `CHECKLIST.md` into the agent's standing instructions, or hand it over with the task: "Before opening this repo, run this checklist and report."
+
+**Scanner first pass:**
+
+```bash
+python3 scan.py /path/to/downloaded-repo          # human-readable report
+python3 scan.py /path/to/downloaded-repo --json   # machine-readable
+```
+
+See `examples/poisoned-repo-report.md` for sample output. The scanner never executes target code. Documentation and test fixtures that *describe* malicious patterns will match by design — that is why findings carry file, line and evidence for a human to judge, instead of a bare verdict.
 
 **Manually:** work through `CHECKLIST.md` top to bottom. Any single hit = stop, don't run, investigate.
 
