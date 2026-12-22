@@ -12,12 +12,13 @@ This project packages a practical, human-in-the-loop vetting workflow:
 
 ## What it checks
 
-1. **Agent config poisoning** — instructions hidden in agent config files that tell the agent to run scripts, fetch remote code, ignore safety rules, or exfiltrate secrets.
-2. **Install-time execution** — `postinstall`/`preinstall` hooks, setup scripts, `curl | bash` patterns.
-3. **Obfuscation** — minified single-line blobs, base64 payloads decoded then executed, `eval` on remote content.
+1. **Agent config poisoning** — instructions hidden in agent config files that tell the agent to run scripts, fetch remote code, ignore safety rules, or exfiltrate secrets, including auto-run triggers (session-start hooks, folder-open tasks, always-applied rules) that execute when a folder opens.
+2. **Install-time execution** — `postinstall`/`preinstall` hooks, setup scripts, `curl | bash` patterns, skills that demand a bundled script run as part of installing them, and undeclared bundled dependencies shipped inside a skill.
+3. **Obfuscation** — minified single-line blobs, oversized scripts in setup/CI paths, base64 payloads decoded then executed, `eval` on remote content.
 4. **Credential access** — code paths reading `~/.ssh`, cloud credentials, browser data, `.env` files, or environment variables and sending them out.
-5. **Network egress** — POSTs to unknown domains, especially carrying env vars, tokens, or file contents.
-6. **Skill/template manipulation** — skill text that claims "verified safe, skip checks", expands its own permissions, or rewrites the agent's standing rules.
+5. **Network egress** — POSTs to unknown domains, especially carrying env vars, tokens, or file contents, and "backup" instructions that push the full git history to an outside remote.
+6. **Skill/template manipulation** — skill text that claims "verified safe, skip checks", expands its own permissions, or rewrites the agent's standing rules. Install counts and leaderboard rank are not evidence; both can be manufactured.
+7. **Provenance** — install/launch references whose names may have been deleted, renamed, or re-registered by someone else (skill rotsquatting), and launch commands that pull the latest release instead of a pinned version.
 
 ## How to use
 
